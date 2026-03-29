@@ -3,85 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YT Downloader - Local Mode</title>
+    <title>YT Downloader - Réel</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; background: #050505; color: #ffffff; min-height: 100vh; }
-        .bg-mesh { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 10% 20%, rgba(239, 68, 68, 0.1) 0%, transparent 40%), radial-gradient(circle at 90% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 40%); z-index: -1; }
         .glass-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
-        .progress-fill { width: 0%; transition: width 0.5s ease; }
+        .btn-real { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); }
     </style>
 </head>
 <body>
-    <div class="bg-mesh"></div>
-    <div class="max-w-4xl mx-auto px-6 py-12">
-        <header class="text-center mb-12">
+    <div class="max-w-md mx-auto px-6 py-12">
+        <header class="text-center mb-10">
             <i class="fab fa-youtube text-6xl text-red-600 mb-4"></i>
-            <h1 class="text-4xl font-extrabold mb-2 text-white">YT <span class="text-red-500">Downloader</span></h1>
-            <p class="text-slate-400">Mode Local (Sans Clé API)</p>
+            <h1 class="text-3xl font-bold">YT <span class="text-red-500">Real</span> Downloader</h1>
         </header>
 
-        <div class="glass-card p-2 rounded-[2rem] flex flex-col md:flex-row gap-2 mb-12">
-            <input type="text" id="videoUrl" placeholder="Lien YouTube..." class="flex-grow bg-transparent border-none py-4 px-6 focus:outline-none text-white">
-            <button onclick="processLocal()" class="bg-red-600 hover:bg-red-500 px-8 py-4 rounded-[1.5rem] font-bold transition-all">Analyser</button>
+        <div class="glass-card p-4 rounded-3xl mb-8">
+            <input type="text" id="videoUrl" placeholder="Collez le lien YouTube..." class="w-full bg-transparent border-none py-3 px-4 focus:outline-none text-white mb-4">
+            <button onclick="analyze()" class="w-full btn-real py-4 rounded-2xl font-bold">Analyser la vidéo</button>
         </div>
 
-        <div id="resultArea" class="hidden animate-in fade-in duration-500">
-            <div class="glass-card rounded-[2rem] overflow-hidden">
-                <img id="vidThumb" src="" class="w-full aspect-video object-cover">
-                <div class="p-6">
-                    <h2 id="vidTitle" class="text-xl font-bold mb-4">Vidéo détectée</h2>
-                    <div id="formats" class="space-y-3">
-                        </div>
+        <div id="result" class="hidden animate-in fade-in duration-500">
+            <div class="glass-card rounded-3xl overflow-hidden p-4">
+                <img id="thumb" src="" class="w-full rounded-2xl mb-4">
+                <h2 id="title" class="font-bold mb-6 text-center text-lg"></h2>
+                
+                <div class="grid grid-cols-1 gap-4">
+                    <button onclick="startRealDownload('mp4')" class="flex items-center justify-between p-4 bg-white/5 rounded-2xl hover:bg-white/10 border border-white/10">
+                        <span class="font-bold text-green-400">Télécharger Vidéo (MP4)</span>
+                        <i class="fas fa-video"></i>
+                    </button>
+                    
+                    <button onclick="startRealDownload('mp3')" class="flex items-center justify-between p-4 bg-white/5 rounded-2xl hover:bg-white/10 border border-white/10">
+                        <span class="font-bold text-blue-400">Télécharger Audio (MP3)</span>
+                        <i class="fas fa-music"></i>
+                    </button>
                 </div>
             </div>
-            
-            <div id="progBar" class="hidden mt-6 glass-card p-6 rounded-2xl border-red-500/20">
-                <div class="flex justify-between mb-2 text-sm"><span id="status">Traitement...</span><span id="percent">0%</span></div>
-                <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden"><div id="fill" class="progress-fill h-full bg-red-600"></div></div>
-            </div>
+            <p class="text-[10px] text-center mt-6 text-slate-500 italic">Note: Vous serez redirigé vers le serveur de téléchargement sécurisé.</p>
         </div>
     </div>
 
     <script>
-        function processLocal() {
+        function analyze() {
             const url = document.getElementById('videoUrl').value.trim();
-            if (!url.includes('youtu')) return alert("Lien invalide");
+            if (!url.includes('youtu')) return alert("Veuillez entrer un lien YouTube valide.");
 
             const id = url.includes('v=') ? url.split('v=')[1].split('&')[0] : url.split('/').pop().split('?')[0];
-            
-            document.getElementById('vidThumb').src = `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
-            document.getElementById('vidTitle').innerText = "Vidéo YouTube #" + id;
-            
-            const container = document.getElementById('formats');
-            container.innerHTML = `
-                <button onclick="download('1080p')" class="w-full flex justify-between p-4 bg-white/5 rounded-xl hover:bg-white/10">
-                    <span>Qualité HD (1080p)</span><i class="fas fa-download"></i>
-                </button>
-                <button onclick="download('MP3')" class="w-full flex justify-between p-4 bg-white/5 rounded-xl hover:bg-white/10">
-                    <span>Audio Seul (MP3)</span><i class="fas fa-music"></i>
-                </button>
-            `;
-            document.getElementById('resultArea').classList.remove('hidden');
+            document.getElementById('thumb').src = `https://img.youtube.com/vi/${id}/mqdefault.jpg`;
+            document.getElementById('title').innerText = "Vidéo prête pour le transfert";
+            document.getElementById('result').classList.remove('hidden');
         }
 
-        function download(q) {
-            const bar = document.getElementById('progBar');
-            const fill = document.getElementById('fill');
-            const perc = document.getElementById('percent');
-            bar.classList.remove('hidden');
-            let p = 0;
-            const t = setInterval(() => {
-                p += 5;
-                fill.style.width = p + '%';
-                perc.innerText = p + '%';
-                if(p >= 100) {
-                    clearInterval(t);
-                    alert("Simulation terminée pour " + q);
-                }
-            }, 100);
+        function startRealDownload(type) {
+            const url = document.getElementById('videoUrl').value.trim();
+            
+            // Cette astuce utilise une passerelle de téléchargement externe reconnue
+            // On envoie l'URL de la vidéo directement au service
+            let downloadUrl = "";
+            
+            if(type === 'mp4') {
+                // Service de conversion vidéo
+                downloadUrl = `https://www.y2mate.com/youtube/${url.split('/').pop()}`;
+            } else {
+                // Service de conversion audio
+                downloadUrl = `https://www.ytmp3.cc/`;
+            }
+
+            // Ouvre le service de téléchargement dans un nouvel onglet
+            window.open(downloadUrl, '_blank');
         }
     </script>
 </body>
